@@ -31,7 +31,7 @@ classifiers = [
 dependencies = [
   "pdfplumber>=0.11",
   "pypdfium2>=4.30",
-  "lxml>=5",
+  "lxml>=6.2.1",
   "pillow>=10",
 ]
 

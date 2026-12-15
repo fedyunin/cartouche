@@ -13,8 +13,8 @@ at any zoom and print scale, with no screenshots.
 > In cartography, a *cartouche* is the framed block on a map that holds its title,
 > legend and notes.
 
-> **Status: early development.** The prototype pipeline works on real projects; it is
-> being turned into this package. The CLI currently has diagnostic commands only.
+> **Status: early development.** PDF → MapInfo (MIF/MID + raster TAB) works.
+> QGIS, SVG, DXF and a GUI are on the roadmap.
 
 ## Why
 
@@ -40,7 +40,8 @@ formats, in true scale.
 
 | Target | Output | Status |
 |---|---|---|
-| MapInfo | MIF/MID (lines + text objects), raster `.TAB`, `.WOR` | planned (prototype works) |
+| MapInfo | MIF/MID (lines + text objects), raster `.TAB` | **works** |
+| MapInfo | `.WOR` workspace with layout frames | planned |
 | QGIS | `.qpt` layout template with native manual tables (merged cells, QGIS 3.40+) | planned |
 | Any | SVG, DXF | planned |
 | GIS layers | boundary polygon + corner points from a coordinates table (MIF, GeoPackage) | planned |
@@ -62,22 +63,54 @@ Standalone builds for Windows/macOS/Linux will be published on the
 
 ## Usage
 
+Export the report from Word or LibreOffice to PDF, then:
+
 ```bash
-cartouche doctor              # check the environment
-cartouche inspect report.pdf  # pages, table lines, images, fonts
+cartouche convert report.pdf -o out/ --preview
 ```
 
-Planned:
+Split a report into objects (one output folder each) by a title rule. Group 1 of the
+regular expression names the object; `--header-start` marks where the next title page
+begins, so it doesn't end up on the sheets:
 
 ```bash
-cartouche report.pdf -o out/ --target mapinfo --target qgis --scale 10000 \
-    --split-by "NURSERY «(.+?)»"
+cartouche convert report.pdf -o out/ \
+    --split-by "NURSERY «(.+?)»" --header-start "WORKING PROJECT"
+```
+
+For each object you get:
+
+```
+out/<object>/
+  <object>_1_tables.mif/.mid       all tables and text blocks, in a column
+  <object>_2_schemes.mif/.mid      diagrams in a grid (caption, picture, notes)
+  <object>_2_schemes_img01.png/.tab  pictures, georeferenced in the same coordinates
+  *_preview.png                    with --preview (needs `pip install cartouche[preview]`)
+```
+
+In MapInfo: *Table → Import* the `.mif`, open the `.tab` rasters in the same map window,
+then put the window on a layout frame at scale 1:10 000 (or use `--scale`).
+
+What the converter handles:
+
+- tables broken by page breaks are stitched back together;
+- a "table continued" part is attached to the right, row by row;
+- table cells are never glued together, even when the text touches;
+- diagrams are found by their bold caption ("Схема …" / "Scheme …");
+- fonts are kept (Times New Roman, Arial, Calibri…), bold and italic too; `--font` overrides.
+
+Other commands:
+
+```bash
+cartouche inspect report.pdf  # pages, table lines, images, fonts
+cartouche doctor              # check the environment
 ```
 
 ## Roadmap
 
-- [ ] PDF → MIF/MID for MapInfo (port the prototype)
-- [ ] Page stitching and "table continued" merging
+- [x] PDF → MIF/MID for MapInfo, raster TAB for pictures
+- [x] Page stitching and "table continued" merging
+- [ ] Clean-up of Word leftovers (stray dots in captions, empty rows)
 - [ ] Project config (TOML): split rule, fonts, scale, gaps, grid
 - [ ] SVG writer
 - [ ] QGIS `.qpt` with native manual tables

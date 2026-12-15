@@ -30,6 +30,7 @@ classifiers = [
 ]
 dependencies = [
   "pdfplumber>=0.11",
+  "pypdfium2>=4.30",
   "lxml>=5",
   "pillow>=10",
 ]
@@ -63,3 +64,5 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+# Cyrillic text is expected in strings, comments and docstrings
+ignore = ["RUF001", "RUF002", "RUF003"]

@@ -106,7 +106,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("input", type=Path, help="PDF exported from Word/LibreOffice, or DOCX/ODT")
     sp.add_argument("-o", "--output", type=Path, default=Path("out"), help="output folder")
     sp.add_argument(
-        "-t", "--target", action="append", choices=["mapinfo"], help="output format (repeatable)"
+        "-t",
+        "--target",
+        action="append",
+        choices=["mapinfo", "qgis"],
+        help="output format (repeatable): mapinfo, qgis",
     )
     sp.add_argument(
         "--split-by", metavar="REGEX", help="object title rule; group 1 names the object folder"

@@ -78,6 +78,10 @@ def convert(src: Path, outdir: Path, opts: ConvertOptions | None = None) -> Resu
                     font=opts.font,
                     line_width=opts.line_width,
                 )
+            if "qgis" in opts.targets:
+                from cartouche.writers.qgis.qpt import write_sheet as write_qpt
+
+                files += write_qpt(sheet, objdir, base, font=opts.font)
             if opts.preview:
                 from cartouche.preview import render_png
 

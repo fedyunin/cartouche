@@ -7,6 +7,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- QGIS target (`-t qgis`): print layout templates (`.qpt`) with native fixed tables —
+  merged cells, column widths, row heights, fonts, alignment — plus caption labels and
+  embedded scheme pictures. Checked by loading the templates in QGIS 4.2.
+- Table structure recovered from ruling lines (rows, columns, merged cells); text wrapped
+  by Word is turned back into paragraphs for tables that wrap text themselves.
 - Project settings in `cartouche.toml` (`cartouche init` writes a template); found next to
   the input or in the current folder, command-line options override it.
 - Caption clean-up: stray leading punctuation, optional removal of "Таблица N." numbers,

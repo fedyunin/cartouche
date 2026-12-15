@@ -13,8 +13,8 @@ at any zoom and print scale, with no screenshots.
 > In cartography, a *cartouche* is the framed block on a map that holds its title,
 > legend and notes.
 
-> **Status: early development.** PDF → MapInfo (MIF/MID + raster TAB) works.
-> QGIS, SVG, DXF and a GUI are on the roadmap.
+> **Status: early development.** PDF → MapInfo (MIF/MID + raster TAB) and
+> PDF → QGIS layout templates (`.qpt`) work. SVG, DXF and a GUI are on the roadmap.
 
 ## Why
 
@@ -42,7 +42,7 @@ formats, in true scale.
 |---|---|---|
 | MapInfo | MIF/MID (lines + text objects), raster `.TAB` | **works** |
 | MapInfo | `.WOR` workspace with layout frames | planned |
-| QGIS | `.qpt` layout template with native manual tables (merged cells, QGIS 3.40+) | planned |
+| QGIS | `.qpt` layout template with native fixed tables (merged cells, QGIS 3.40+) | **works** |
 | Any | SVG, DXF | planned |
 | GIS layers | boundary polygon + corner points from a coordinates table (MIF, GeoPackage) | planned |
 
@@ -99,6 +99,23 @@ What the converter handles:
 - diagrams are found by their bold caption ("Схема …" / "Scheme …");
 - fonts are kept (Times New Roman, Arial, Calibri…), bold and italic too; `--font` overrides.
 
+### QGIS
+
+```bash
+cartouche convert report.pdf -o out/ -t qgis            # QGIS only
+cartouche convert report.pdf -o out/ -t qgis -t mapinfo # both
+```
+
+Every sheet becomes a print layout template, `<object>_1_tables.qpt` and so on. In QGIS:
+*Project → New Print Layout*, then *Layout → Add Items from Template…* and pick the `.qpt`
+(or create the layout from the template in the *Layout Manager*).
+
+Tables arrive as native **fixed tables**: double-click one to edit cells, merge or split
+them, change fonts. Exported to PDF they stay vector. The table structure (rows, columns,
+merged cells) is recovered from the table lines; text wrapped by Word is turned back into
+paragraphs, so QGIS wraps it to the column width itself. Captions and notes become labels,
+scheme pictures are embedded in the template. Merged cells need QGIS 3.40 or newer.
+
 ### Project settings
 
 Keep the rules for a project in `cartouche.toml` instead of typing them each time:
@@ -142,7 +159,7 @@ cartouche doctor              # check the environment
 - [x] Clean-up of Word leftovers in captions, user replace/drop rules
 - [x] Project config (`cartouche.toml`): split rule, fonts, scale, gaps, grid, cleanup
 - [ ] SVG writer
-- [ ] QGIS `.qpt` with native manual tables
+- [x] QGIS `.qpt` with native fixed tables
 - [ ] Boundary and corner-point layers from a coordinates table
 - [ ] MapInfo `.WOR` with layout frames at the right scale
 - [ ] DXF writer

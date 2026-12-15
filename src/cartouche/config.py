@@ -15,7 +15,7 @@ from cartouche.cleanup import CAPTION_NUMBERS
 from cartouche.pipeline import ConvertOptions
 
 CONFIG_NAME = "cartouche.toml"
-TARGETS = ("mapinfo",)
+TARGETS = ("mapinfo", "qgis")
 
 TEMPLATE = """\
 # Cartouche project settings. Values left empty use the defaults.
@@ -53,7 +53,7 @@ drop = []
 replace = []
 
 [output]
-targets = ['mapinfo']
+targets = ['mapinfo']  # 'mapinfo', 'qgis' (layout template .qpt, QGIS 3.40+)
 preview = false       # also write PNG previews
 soffice = ''          # path to LibreOffice, only for DOCX/ODT input
 """

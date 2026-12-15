@@ -109,6 +109,7 @@ class Sheet:
 
     name: str
     items: list[Item]
+    blocks: list[Block] = field(default_factory=list)  # the blocks as placed on the sheet
 
     @property
     def width(self) -> float:

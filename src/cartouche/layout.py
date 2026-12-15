@@ -248,9 +248,13 @@ def _dedupe(items: list[Item]) -> list[Item]:
     return out
 
 
-def _place(block: Block, x: float, y: float) -> list[Item]:
+def _place(block: Block, x: float, y: float) -> Block:
     dx, dy = x - block.x0, y - block.top
-    return [i.moved(dx, dy) for i in block.items]
+    return Block(block.kind, [i.moved(dx, dy) for i in block.items], block.title)
+
+
+def _sheet(name: str, placed: list[Block]) -> Sheet:
+    return Sheet(name, _dedupe([i for b in placed for i in b.items]), placed)
 
 
 def layout_sheets(obj: DocObject, opts: LayoutOptions) -> list[Sheet]:
@@ -258,24 +262,24 @@ def layout_sheets(obj: DocObject, opts: LayoutOptions) -> list[Sheet]:
     flow = [b for b in obj.blocks if b.kind != "scheme"]
     if flow:
         width = max(b.width for b in flow)
-        y, items = 0.0, []
+        y, placed = 0.0, []
         for b in flow:
-            items += _place(b, (width - b.width) / 2, y)
+            placed.append(_place(b, (width - b.width) / 2, y))
             y += b.height + opts.sheet_gap
-        sheets.append(Sheet("tables", _dedupe(items)))
+        sheets.append(_sheet("tables", placed))
     schemes = [b for b in obj.blocks if b.kind == "scheme"]
     if schemes:
         n = len(schemes)
         cols = opts.scheme_columns or (n if n <= 2 else (2 if n <= 4 else 3))
         colw = max(b.width for b in schemes)
         gap = 2 * opts.sheet_gap
-        y, items = 0.0, []
+        y, placed = 0.0, []
         for r in range(0, n, cols):
             row = schemes[r : r + cols]
             for c, b in enumerate(row):
-                items += _place(b, c * (colw + gap) + (colw - b.width) / 2, y)
+                placed.append(_place(b, c * (colw + gap) + (colw - b.width) / 2, y))
             y += max(b.height for b in row) + gap
-        sheets.append(Sheet("schemes", _dedupe(items)))
+        sheets.append(_sheet("schemes", placed))
     return sheets
 
 

@@ -84,6 +84,7 @@ cartouche report.pdf -o out/ --target mapinfo --target qgis --scale 10000 \
 - [ ] Boundary and corner-point layers from a coordinates table
 - [ ] MapInfo `.WOR` with layout frames at the right scale
 - [ ] DXF writer
+- [ ] Interface in English, Russian and Kazakh
 - [ ] GUI with preview
 - [ ] Standalone builds via GitHub Actions
 

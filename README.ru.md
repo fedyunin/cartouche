@@ -70,6 +70,10 @@ cartouche zapiska.pdf -o out/ --target mapinfo --target qgis --scale 10000 \
     --split-by "ПИТОМНИК «(.+?)»"
 ```
 
+## Языки
+
+Интерфейс: английский, русский, казахский (в разработке).
+
 ## Разработка
 
 См. [README.md](README.md#development) и [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -5,9 +5,10 @@ from __future__ import annotations
 import logging
 import re
 from bisect import bisect_right
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import pairwise
 
+from cartouche.cleanup import CleanupOptions, clean_block
 from cartouche.model import Block, DocObject, Item, Line, Picture, Sheet, Text
 
 log = logging.getLogger(__name__)
@@ -16,13 +17,13 @@ log = logging.getLogger(__name__)
 @dataclass
 class LayoutOptions:
     split_by: str | None = None  # regex; group 1 (or the whole match) is the object title
-    header_start: str | None = (
-        None  # regex marking where an object's content ends (next title page)
-    )
+    header_start: str | None = None  # regex: where an object's content ends (title page)
     scheme_caption: str = r"^(Схема|Scheme)\s"
     continuation: str = r"^\s*(продолжение таблицы|окончание таблицы|table continued|continued)\b"
     block_gap: float = 15.0  # vertical gap (pt) that separates blocks
     sheet_gap: float = 22.0  # gap between blocks on a sheet
+    scheme_columns: int = 0  # schemes per row on the schemes sheet; 0 = auto
+    cleanup: CleanupOptions = field(default_factory=CleanupOptions)
 
 
 # --- objects -------------------------------------------------------------------------------
@@ -133,7 +134,8 @@ def find_blocks(
         for part in _split_tables(g)
     ]
     blocks = merge_continuations(blocks, opts)
-    return blocks + schemes
+    cleaned = (clean_block(b, opts.cleanup) for b in blocks + schemes)
+    return [b for b in cleaned if b.items]
 
 
 # --- "table continued" -----------------------------------------------------------------------
@@ -264,7 +266,7 @@ def layout_sheets(obj: DocObject, opts: LayoutOptions) -> list[Sheet]:
     schemes = [b for b in obj.blocks if b.kind == "scheme"]
     if schemes:
         n = len(schemes)
-        cols = n if n <= 2 else (2 if n <= 4 else 3)
+        cols = opts.scheme_columns or (n if n <= 2 else (2 if n <= 4 else 3))
         colw = max(b.width for b in schemes)
         gap = 2 * opts.sheet_gap
         y, items = 0.0, []

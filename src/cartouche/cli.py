@@ -31,20 +31,38 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_convert(args: argparse.Namespace) -> int:
-    from cartouche.layout import LayoutOptions
-    from cartouche.pipeline import ConvertOptions, convert
+def _options(args: argparse.Namespace):
+    """Options from the project config, then the command line on top."""
+    from cartouche.config import find_config, load_config
+    from cartouche.pipeline import ConvertOptions
 
-    layout = LayoutOptions(split_by=args.split_by, header_start=args.header_start)
-    opts = ConvertOptions(
-        layout=layout,
-        targets=tuple(args.target or ["mapinfo"]),
-        scale=args.scale,
-        font=args.font,
-        preview=args.preview,
-        soffice=args.soffice,
-    )
-    result = convert(args.input, args.output, opts)
+    path = None if args.no_config else (args.config or find_config(args.input))
+    if path is not None:
+        print(f"config: {path}")
+        opts = load_config(path)
+    else:
+        opts = ConvertOptions()
+    lay = opts.layout
+    if args.split_by is not None:
+        lay.split_by = args.split_by or None
+    if args.header_start is not None:
+        lay.header_start = args.header_start or None
+    if args.target:
+        opts.targets = tuple(args.target)
+    for name in ("scale", "font", "soffice", "line_width"):
+        if getattr(args, name) is not None:
+            setattr(opts, name, getattr(args, name))
+    if args.preview:
+        opts.preview = True
+    if args.drop_table_numbers:
+        lay.cleanup.caption_numbers = "drop"
+    return opts
+
+
+def _cmd_convert(args: argparse.Namespace) -> int:
+    from cartouche.pipeline import convert
+
+    result = convert(args.input, args.output, _options(args))
     for obj in result.objects:
         kinds = Counter(b.kind for b in obj.blocks)
         sizes = ", ".join(
@@ -52,6 +70,18 @@ def _cmd_convert(args: argparse.Namespace) -> int:
         )
         print(f"{obj.title}: {dict(kinds)}; {sizes}")
     print(f"{len(result.files)} files written to {args.output}")
+    return 0
+
+
+def _cmd_init(args: argparse.Namespace) -> int:
+    from cartouche.config import CONFIG_NAME, TEMPLATE
+
+    path = args.path / CONFIG_NAME if args.path.is_dir() else args.path
+    if path.exists() and not args.force:
+        print(f"error: {path} already exists (use --force to overwrite)", file=sys.stderr)
+        return 1
+    path.write_text(TEMPLATE, encoding="utf-8")
+    print(f"wrote {path}")
     return 0
 
 
@@ -84,11 +114,30 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument(
         "--header-start", metavar="REGEX", help="line where an object's content ends (title page)"
     )
-    sp.add_argument("--scale", type=float, default=10_000, help="map frame scale (default 10000)")
+    sp.add_argument("--scale", type=float, help="map frame scale (default 10000)")
     sp.add_argument("--font", help="force this font family in the output")
+    sp.add_argument("--line-width", type=float, help="force table line width, pt")
+    sp.add_argument(
+        "--drop-table-numbers",
+        action="store_true",
+        help='remove "Таблица N." from table captions',
+    )
     sp.add_argument("--preview", action="store_true", help="also render PNG previews")
     sp.add_argument("--soffice", help="path to LibreOffice soffice (for DOCX/ODT input)")
+    cfg = sp.add_mutually_exclusive_group()
+    cfg.add_argument(
+        "-c",
+        "--config",
+        type=Path,
+        help="project settings (default: cartouche.toml next to the input or in this folder)",
+    )
+    cfg.add_argument("--no-config", action="store_true", help="ignore cartouche.toml")
     sp.set_defaults(func=_cmd_convert)
+
+    sp = sub.add_parser("init", help="write a cartouche.toml template with all settings")
+    sp.add_argument("path", type=Path, nargs="?", default=Path("."), help="folder or file")
+    sp.add_argument("--force", action="store_true", help="overwrite an existing file")
+    sp.set_defaults(func=_cmd_init)
 
     sp = sub.add_parser("inspect", help="summarize a PDF: pages, table lines, images, fonts")
     sp.add_argument("pdf", type=Path)

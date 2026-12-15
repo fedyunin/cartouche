@@ -7,6 +7,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Project settings in `cartouche.toml` (`cartouche init` writes a template); found next to
+  the input or in the current folder, command-line options override it.
+- Caption clean-up: stray leading punctuation, optional removal of "Таблица N." numbers,
+  user `replace`/`drop` rules.
+- `--line-width`, `--drop-table-numbers`, `scheme_columns` setting.
 - `cartouche convert`: PDF (or DOCX/ODT via LibreOffice) → MapInfo MIF/MID sheets and
   georeferenced raster TAB files, with optional PNG previews.
 - Page stitching: tables broken by page breaks are joined without a seam.

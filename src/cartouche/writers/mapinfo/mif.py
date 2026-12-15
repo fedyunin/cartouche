@@ -42,6 +42,7 @@ def write_sheet(
     basename: str,
     scale: float = 10_000,
     font: str | None = None,
+    line_width: float | None = None,
 ) -> list[Path]:
     """Write ``<basename>.mif/.mid`` and one PNG + TAB per picture. Returns written paths."""
     outdir.mkdir(parents=True, exist_ok=True)
@@ -67,7 +68,7 @@ def write_sheet(
             if isinstance(it, Line):
                 mif.write(
                     f"Line {X(it.x0):.3f} {Y(it.top):.3f} {X(it.x1):.3f} {Y(it.bottom):.3f}\n"
-                    f"    Pen ({_pen(it.width)},2,0)\n"
+                    f"    Pen ({_pen(line_width or it.width)},2,0)\n"
                 )
                 mid.write('"line"\n')
             elif isinstance(it, Text):

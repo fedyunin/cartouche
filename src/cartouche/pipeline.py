@@ -24,6 +24,7 @@ class ConvertOptions:
     targets: tuple[str, ...] = ("mapinfo",)
     scale: float = 10_000
     font: str | None = None  # force a font family in the output
+    line_width: float | None = None  # force table line width, pt
     preview: bool = False
     soffice: str | None = None
 
@@ -69,7 +70,14 @@ def convert(src: Path, outdir: Path, opts: ConvertOptions | None = None) -> Resu
         for n, sheet in enumerate(obj.sheets, 1):
             base = sheet_basename(obj.title, n, sheet.name)
             if "mapinfo" in opts.targets:
-                files += write_sheet(sheet, objdir, base, scale=opts.scale, font=opts.font)
+                files += write_sheet(
+                    sheet,
+                    objdir,
+                    base,
+                    scale=opts.scale,
+                    font=opts.font,
+                    line_width=opts.line_width,
+                )
             if opts.preview:
                 from cartouche.preview import render_png
 

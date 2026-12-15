@@ -99,6 +99,35 @@ What the converter handles:
 - diagrams are found by their bold caption ("Схема …" / "Scheme …");
 - fonts are kept (Times New Roman, Arial, Calibri…), bold and italic too; `--font` overrides.
 
+### Project settings
+
+Keep the rules for a project in `cartouche.toml` instead of typing them each time:
+
+```bash
+cartouche init            # writes cartouche.toml with every setting, commented
+```
+
+```toml
+[split]
+title = 'NURSERY «(.+?)»'
+end = 'WORKING PROJECT'
+
+[style]
+scale = 10000
+font = 'Arial'
+
+[cleanup]
+caption_numbers = 'drop'   # "Table 8. Soil legend" -> "Soil legend"
+drop = ['^Draft$']
+replace = [ { find = '\s+ha$', with = ', ha' } ]
+```
+
+`convert` picks up `cartouche.toml` next to the input file or in the current folder
+(`-c` gives another file, `--no-config` ignores it). Command-line options win over the file.
+
+Word leftovers are cleaned from captions by default: a caption whose number was deleted
+by hand (". Soil legend") loses the stray dot. Text inside table cells is left as is.
+
 Other commands:
 
 ```bash
@@ -110,8 +139,8 @@ cartouche doctor              # check the environment
 
 - [x] PDF → MIF/MID for MapInfo, raster TAB for pictures
 - [x] Page stitching and "table continued" merging
-- [ ] Clean-up of Word leftovers (stray dots in captions, empty rows)
-- [ ] Project config (TOML): split rule, fonts, scale, gaps, grid
+- [x] Clean-up of Word leftovers in captions, user replace/drop rules
+- [x] Project config (`cartouche.toml`): split rule, fonts, scale, gaps, grid, cleanup
 - [ ] SVG writer
 - [ ] QGIS `.qpt` with native manual tables
 - [ ] Boundary and corner-point layers from a coordinates table

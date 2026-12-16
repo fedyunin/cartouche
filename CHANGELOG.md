@@ -7,6 +7,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Boundary and corner-point layers from a coordinates table: MIF/MID (WGS 84) for MapInfo,
+  GeoPackage with default styles and point labels for QGIS. Decimal degrees, DMS and
+  "lat, lon" columns; a point given in two formats is cross-checked; area and perimeter
+  on the WGS 84 ellipsoid. `--no-boundaries`, `[geo] boundaries`.
 - QGIS target (`-t qgis`): print layout templates (`.qpt`) with native fixed tables —
   merged cells, column widths, row heights, fonts, alignment — plus caption labels and
   embedded scheme pictures. Checked by loading the templates in QGIS 4.2.

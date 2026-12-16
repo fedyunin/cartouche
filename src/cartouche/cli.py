@@ -56,6 +56,8 @@ def _options(args: argparse.Namespace):
         opts.preview = True
     if args.drop_table_numbers:
         lay.cleanup.caption_numbers = "drop"
+    if args.no_boundaries:
+        opts.boundaries = False
     return opts
 
 
@@ -69,6 +71,11 @@ def _cmd_convert(args: argparse.Namespace) -> int:
             f"{s.name} {s.width * 2.54 / 72:.1f}x{s.height * 2.54 / 72:.1f} cm" for s in obj.sheets
         )
         print(f"{obj.title}: {dict(kinds)}; {sizes}")
+        for b in obj.boundaries:
+            print(
+                f"  boundary: {len(b.ring)} points, {b.area_m2 / 1e4:.4f} ha, "
+                f"perimeter {b.perimeter_m:.1f} m"
+            )
     print(f"{len(result.files)} files written to {args.output}")
     return 0
 
@@ -125,6 +132,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--drop-table-numbers",
         action="store_true",
         help='remove "Таблица N." from table captions',
+    )
+    sp.add_argument(
+        "--no-boundaries",
+        action="store_true",
+        help="do not write boundary/point layers from coordinate tables",
     )
     sp.add_argument("--preview", action="store_true", help="also render PNG previews")
     sp.add_argument("--soffice", help="path to LibreOffice soffice (for DOCX/ODT input)")

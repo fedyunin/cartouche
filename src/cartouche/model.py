@@ -12,6 +12,8 @@ from typing import TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from PIL.Image import Image as PILImage
 
+    from cartouche.geo import Boundary
+
 
 @dataclass(frozen=True)
 class Line:
@@ -127,3 +129,4 @@ class DocObject:
     title: str
     blocks: list[Block]
     sheets: list[Sheet] = field(default_factory=list)
+    boundaries: list[Boundary] = field(default_factory=list)  # corner-point tables

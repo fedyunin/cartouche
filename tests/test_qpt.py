@@ -1,10 +1,3 @@
-import json
-import os
-import shutil
-import subprocess
-import sys
-from pathlib import Path
-
 import pytest
 from lxml import etree
 
@@ -12,6 +5,7 @@ from cartouche.cli import main
 from cartouche.writers.qgis.qpt import LABEL, MANUAL_TABLE, PICTURE, build_layout, write_sheet
 
 from .conftest import SAMPLE
+from .qgis_env import QGIS, run_qgis
 
 
 def _sheet(objs, title, name):
@@ -86,55 +80,13 @@ def test_cli_writes_qpt(tmp_path):
 # --- the real thing: load the templates in QGIS, when it is installed --------------------
 
 
-def _qgis_python() -> tuple[list[str], dict[str, str]] | None:
-    env = dict(os.environ, QT_QPA_PLATFORM="offscreen", PYTHONWARNINGS="ignore")
-    exe = os.environ.get("CARTOUCHE_QGIS_PYTHON")
-    if exe:
-        return [exe], env
-    if sys.platform == "darwin":
-        apps = sorted(Path("/Applications").glob("QGIS*.app"))
-        for app in reversed(apps):
-            res = app / "Contents" / "Resources"
-            exe = next(iter(sorted((app / "Contents" / "MacOS").glob("python3.*"))), None)
-            if exe and res.is_dir():
-                lib = next(iter(sorted(res.glob("python3.*"))), None)
-                if lib is None:
-                    continue
-                env |= {
-                    "PYTHONHOME": str(res),
-                    "PYTHONPATH": os.pathsep.join(
-                        [
-                            str(lib),
-                            str(lib / "lib-dynload"),
-                            str(lib / "site-packages"),
-                            str(res / "python"),
-                        ]
-                    ),
-                    "QGIS_PREFIX_PATH": str(app / "Contents" / "MacOS"),
-                }
-                return [str(exe)], env
-    exe = shutil.which("python3")
-    if exe and subprocess.run([exe, "-c", "import qgis.core"], capture_output=True).returncode == 0:
-        return [exe], env
-    return None
-
-
-QGIS = _qgis_python()
-
-
 @pytest.mark.skipif(QGIS is None, reason="QGIS is not installed")
 def test_qgis_reads_the_templates(sample_objects, tmp_path):
     paths = []
     for title, obj in sample_objects.items():
         for sheet in obj.sheets:
             paths += write_sheet(sheet, tmp_path, f"{title}_{sheet.name}")
-    cmd, env = QGIS
-    script = Path(__file__).parent / "qgis" / "check_qpt.py"
-    run = subprocess.run(
-        [*cmd, str(script), *map(str, paths)], capture_output=True, text=True, env=env, timeout=300
-    )
-    assert run.returncode == 0, run.stderr[-2000:]
-    report = json.loads(run.stdout.strip().splitlines()[-1])
+    report = run_qgis("check_qpt.py", paths)
     assert all(r["ok"] for r in report.values())
     tables = report[str(tmp_path / "АЛЬФА_tables.qpt")]["tables"]
     assert [(t["rows"], t["cols"]) for t in tables] == [(7, 8), (61, 3)]

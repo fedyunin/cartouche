@@ -52,6 +52,12 @@ drop = []
 # replace = [ { find = '\\s+га$', with = ', га' } ]
 replace = []
 
+[geo]
+# From a table of corner-point coordinates (latitude/longitude columns, decimal degrees
+# or degrees-minutes-seconds) write boundary and point layers in WGS 84:
+# MIF for MapInfo, GeoPackage for QGIS.
+boundaries = true
+
 [output]
 targets = ['mapinfo']  # 'mapinfo', 'qgis' (layout template .qpt, QGIS 3.40+)
 preview = false       # also write PNG previews
@@ -146,6 +152,7 @@ _KEYS = {
     ("cleanup", "caption_numbers"): ("cleanup", "caption_numbers", _choice(CAPTION_NUMBERS)),
     ("cleanup", "drop"): ("cleanup", "drop", _regex_list),
     ("cleanup", "replace"): ("cleanup", "replace", _replace_list),
+    ("geo", "boundaries"): ("opts", "boundaries", _bool),
     ("output", "targets"): ("opts", "targets", _targets),
     ("output", "preview"): ("opts", "preview", _bool),
     ("output", "soffice"): ("opts", "soffice", _str),

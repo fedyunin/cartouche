@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import logging
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from cartouche.extract import read_pdf
+from cartouche.geo import find_boundaries
 from cartouche.layout import LayoutOptions, build_objects
 from cartouche.model import DocObject
 from cartouche.names import slug
@@ -26,6 +27,7 @@ class ConvertOptions:
     font: str | None = None  # force a font family in the output
     line_width: float | None = None  # force table line width, pt
     preview: bool = False
+    boundaries: bool = True  # boundary + corner-point layers from coordinate tables
     soffice: str | None = None
 
 
@@ -87,4 +89,24 @@ def convert(src: Path, outdir: Path, opts: ConvertOptions | None = None) -> Resu
 
                 objdir.mkdir(parents=True, exist_ok=True)
                 files.append(render_png(sheet, objdir / f"{base}_preview.png"))
+        if opts.boundaries:
+            files += _write_boundaries(obj, objdir, opts.targets)
     return Result(objects, files)
+
+
+def _write_boundaries(obj: DocObject, objdir: Path, targets: tuple[str, ...]) -> list[Path]:
+    """Boundary and corner-point layers for each coordinates table of the object."""
+    found = find_boundaries(obj.blocks)
+    obj.boundaries = [replace(b, title=obj.title) for b in found]
+    files: list[Path] = []
+    for k, boundary in enumerate(obj.boundaries, 1):
+        base = slug(obj.title) + (f"_{k}" if len(found) > 1 else "")
+        if "mapinfo" in targets:
+            from cartouche.writers.mapinfo.geo import write_boundary
+
+            files += write_boundary(boundary, objdir, base)
+        if "qgis" in targets:
+            from cartouche.writers.qgis.gpkg import write_gpkg
+
+            files.append(write_gpkg(boundary, objdir / f"{base}_boundary.gpkg"))
+    return files

@@ -14,7 +14,8 @@ at any zoom and print scale, with no screenshots.
 > legend and notes.
 
 > **Status: early development.** PDF → MapInfo (MIF/MID + raster TAB) and
-> PDF → QGIS layout templates (`.qpt`) work. SVG, DXF and a GUI are on the roadmap.
+> PDF → QGIS layout templates (`.qpt`) and boundary layers from coordinate tables work.
+> SVG, DXF and a GUI are on the roadmap.
 
 ## Why
 
@@ -44,7 +45,7 @@ formats, in true scale.
 | MapInfo | `.WOR` workspace with layout frames | planned |
 | QGIS | `.qpt` layout template with native fixed tables (merged cells, QGIS 3.40+) | **works** |
 | Any | SVG, DXF | planned |
-| GIS layers | boundary polygon + corner points from a coordinates table (MIF, GeoPackage) | planned |
+| GIS layers | boundary polygon + corner points from a coordinates table (MIF, GeoPackage) | **works** |
 
 Scale: 1 pt of the sheet = 3.5278 m, so at a 1:10 000 map frame the table prints at its
 original size. Change the frame scale to make it larger or smaller; sharpness is kept.
@@ -85,6 +86,9 @@ out/<object>/
   <object>_1_tables.mif/.mid       all tables and text blocks, in a column
   <object>_2_schemes.mif/.mid      diagrams in a grid (caption, picture, notes)
   <object>_2_schemes_img01.png/.tab  pictures, georeferenced in the same coordinates
+  <object>_boundary.mif/.mid       boundary polygon (WGS 84), when there is a coordinates table
+  <object>_points.mif/.mid         its corner points with their numbers
+  <object>_boundary.gpkg           the same for QGIS: layers boundary and points (-t qgis)
   *_preview.png                    with --preview (needs `pip install cartouche[preview]`)
 ```
 
@@ -115,6 +119,19 @@ them, change fonts. Exported to PDF they stay vector. The table structure (rows,
 merged cells) is recovered from the table lines; text wrapped by Word is turned back into
 paragraphs, so QGIS wraps it to the column width itself. Captions and notes become labels,
 scheme pictures are embedded in the template. Merged cells need QGIS 3.40 or newer.
+
+### Boundary and corner points
+
+When an object has a table of corner-point coordinates, Cartouche also writes the site
+boundary and its points as real map layers in WGS 84 (EPSG:4326): MIF/MID for MapInfo,
+a GeoPackage for QGIS. The table is recognised by its headers ("Широта"/"Latitude",
+"Долгота"/"Longitude", a "lat, lon" column) and accepts decimal degrees (with a dot or
+a comma) and degrees-minutes-seconds. When the table gives a point in both formats, they
+are compared and differences reported — usually typos in the document. The boundary
+carries its area (ha) and perimeter (m), measured on the WGS 84 ellipsoid; the console
+shows them too, handy for checking against the area in the report. In QGIS the layers
+open styled, with the point numbers labelled. Turn it off with `--no-boundaries` or
+`[geo] boundaries = false`.
 
 ### Project settings
 
@@ -160,7 +177,7 @@ cartouche doctor              # check the environment
 - [x] Project config (`cartouche.toml`): split rule, fonts, scale, gaps, grid, cleanup
 - [ ] SVG writer
 - [x] QGIS `.qpt` with native fixed tables
-- [ ] Boundary and corner-point layers from a coordinates table
+- [x] Boundary and corner-point layers from a coordinates table
 - [ ] MapInfo `.WOR` with layout frames at the right scale
 - [ ] DXF writer
 - [ ] Interface in English, Russian and Kazakh

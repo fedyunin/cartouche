@@ -52,7 +52,7 @@ CREATE TABLE boundary (
   name TEXT, points INTEGER, area_ha REAL, perimeter_m REAL);
 CREATE TABLE points (
   fid INTEGER PRIMARY KEY AUTOINCREMENT, geom POINT,
-  label TEXT, lat REAL, lon REAL);
+  num TEXT, lat REAL, lon REAL);
 """
 
 _SRS = [
@@ -100,7 +100,7 @@ _POINTS_QML = """<qgis version="3.40.0" styleCategories="Symbology|Labeling">
  </renderer-v2>
  <labeling type="simple">
   <settings calloutType="simple">
-   <text-style fieldName="label" isExpression="0" fontFamily="Arial" fontSize="9"
+   <text-style fieldName="num" isExpression="0" fontFamily="Arial" fontSize="9"
      fontSizeUnit="Point" fontWeight="700" textColor="0,0,0,255" textOpacity="1">
     <text-buffer bufferDraw="1" bufferSize="0.8" bufferSizeUnits="MM"
       bufferColor="255,255,255,255" bufferOpacity="1" bufferJoinStyle="128"/>
@@ -172,7 +172,7 @@ def write_gpkg(boundary: Boundary, path: Path) -> Path:
                 ),
             )
             con.executemany(
-                "INSERT INTO points (geom, label, lat, lon) VALUES (?,?,?,?)",
+                "INSERT INTO points (geom, num, lat, lon) VALUES (?,?,?,?)",
                 [(_point(p.lon, p.lat), p.label, p.lat, p.lon) for p in boundary.points],
             )
             con.executemany(

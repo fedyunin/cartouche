@@ -58,6 +58,8 @@ def _options(args: argparse.Namespace):
         lay.cleanup.caption_numbers = "drop"
     if args.no_boundaries:
         opts.boundaries = False
+    if args.no_workspace:
+        opts.workspace = False
     return opts
 
 
@@ -137,6 +139,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--no-boundaries",
         action="store_true",
         help="do not write boundary/point layers from coordinate tables",
+    )
+    sp.add_argument(
+        "--no-workspace", action="store_true", help="do not write the MapInfo workspace (.WOR)"
     )
     sp.add_argument("--preview", action="store_true", help="also render PNG previews")
     sp.add_argument("--soffice", help="path to LibreOffice soffice (for DOCX/ODT input)")

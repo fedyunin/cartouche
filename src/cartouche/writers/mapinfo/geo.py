@@ -42,7 +42,7 @@ def write_boundary(boundary: Boundary, outdir: Path, basename: str) -> list[Path
     mid = f'"{name}",{len(ring)},{boundary.area_m2 / 1e4:.4f},{boundary.perimeter_m:.1f}\n'
     files = _write(outdir / f"{basename}_boundary", mif, mid)
 
-    mif = _header(["label Char(16)", "lat Float", "lon Float"])
+    mif = _header(["num Char(16)", "lat Float", "lon Float"])
     mid = ""
     for p in boundary.points:
         mif += f"Point {p.lon:.8f} {p.lat:.8f}\n    Symbol (34,{RED},8)\n"

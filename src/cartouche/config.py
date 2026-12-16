@@ -60,6 +60,7 @@ boundaries = true
 
 [output]
 targets = ['mapinfo']  # 'mapinfo', 'qgis' (layout template .qpt, QGIS 3.40+)
+workspace = true      # MapInfo: a .WOR per object with map windows and layouts
 preview = false       # also write PNG previews
 soffice = ''          # path to LibreOffice, only for DOCX/ODT input
 """
@@ -154,6 +155,7 @@ _KEYS = {
     ("cleanup", "replace"): ("cleanup", "replace", _replace_list),
     ("geo", "boundaries"): ("opts", "boundaries", _bool),
     ("output", "targets"): ("opts", "targets", _targets),
+    ("output", "workspace"): ("opts", "workspace", _bool),
     ("output", "preview"): ("opts", "preview", _bool),
     ("output", "soffice"): ("opts", "soffice", _str),
 }

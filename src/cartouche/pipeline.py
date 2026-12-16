@@ -13,6 +13,7 @@ from cartouche.layout import LayoutOptions, build_objects
 from cartouche.model import DocObject
 from cartouche.names import slug
 from cartouche.writers.mapinfo.mif import sheet_basename, write_sheet
+from cartouche.writers.mapinfo.wor import SheetEntry
 
 log = logging.getLogger(__name__)
 
@@ -27,6 +28,7 @@ class ConvertOptions:
     font: str | None = None  # force a font family in the output
     line_width: float | None = None  # force table line width, pt
     preview: bool = False
+    workspace: bool = True  # MapInfo .WOR with map windows and layouts per object
     boundaries: bool = True  # boundary + corner-point layers from coordinate tables
     soffice: str | None = None
 
@@ -69,10 +71,11 @@ def convert(src: Path, outdir: Path, opts: ConvertOptions | None = None) -> Resu
             folder += "_"
         used.add(folder)
         objdir = outdir / folder
+        entries = []
         for n, sheet in enumerate(obj.sheets, 1):
             base = sheet_basename(obj.title, n, sheet.name)
             if "mapinfo" in opts.targets:
-                files += write_sheet(
+                written = write_sheet(
                     sheet,
                     objdir,
                     base,
@@ -80,6 +83,10 @@ def convert(src: Path, outdir: Path, opts: ConvertOptions | None = None) -> Resu
                     font=opts.font,
                     line_width=opts.line_width,
                 )
+                files += written
+                rasters = [p.name for p in written if p.suffix == ".tab"]
+                title = f"{obj.title}: {sheet.name}"
+                entries.append(SheetEntry(base, title, sheet.width, sheet.height, rasters))
             if "qgis" in opts.targets:
                 from cartouche.writers.qgis.qpt import write_sheet as write_qpt
 
@@ -89,18 +96,30 @@ def convert(src: Path, outdir: Path, opts: ConvertOptions | None = None) -> Resu
 
                 objdir.mkdir(parents=True, exist_ok=True)
                 files.append(render_png(sheet, objdir / f"{base}_preview.png"))
+        bases: list[str] = []
         if opts.boundaries:
-            files += _write_boundaries(obj, objdir, opts.targets)
+            written, bases = _write_boundaries(obj, objdir, opts.targets)
+            files += written
+        if "mapinfo" in opts.targets and opts.workspace and (entries or bases):
+            from cartouche.writers.mapinfo.wor import BoundaryEntry, write_workspace
+
+            marks = [BoundaryEntry(b, f"{obj.title}: boundary") for b in bases]
+            files.append(write_workspace(objdir / f"{folder}.wor", entries, marks, opts.scale))
     return Result(objects, files)
 
 
-def _write_boundaries(obj: DocObject, objdir: Path, targets: tuple[str, ...]) -> list[Path]:
-    """Boundary and corner-point layers for each coordinates table of the object."""
+def _write_boundaries(
+    obj: DocObject, objdir: Path, targets: tuple[str, ...]
+) -> tuple[list[Path], list[str]]:
+    """Boundary and corner-point layers for each coordinates table of the object;
+    returns the files and the layers' base names."""
     found = find_boundaries(obj.blocks)
     obj.boundaries = [replace(b, title=obj.title) for b in found]
     files: list[Path] = []
+    bases: list[str] = []
     for k, boundary in enumerate(obj.boundaries, 1):
         base = slug(obj.title) + (f"_{k}" if len(found) > 1 else "")
+        bases.append(base)
         if "mapinfo" in targets:
             from cartouche.writers.mapinfo.geo import write_boundary
 
@@ -109,4 +128,4 @@ def _write_boundaries(obj: DocObject, objdir: Path, targets: tuple[str, ...]) ->
             from cartouche.writers.qgis.gpkg import write_gpkg
 
             files.append(write_gpkg(boundary, objdir / f"{base}_boundary.gpkg"))
-    return files
+    return files, bases

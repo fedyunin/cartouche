@@ -42,7 +42,7 @@ formats, in true scale.
 | Target | Output | Status |
 |---|---|---|
 | MapInfo | MIF/MID (lines + text objects), raster `.TAB` | **works** |
-| MapInfo | `.WOR` workspace with layout frames | planned |
+| MapInfo | `.WOR` workspace with layout frames | experimental |
 | QGIS | `.qpt` layout template with native fixed tables (merged cells, QGIS 3.40+) | **works** |
 | Any | SVG, DXF | planned |
 | GIS layers | boundary polygon + corner points from a coordinates table (MIF, GeoPackage) | **works** |
@@ -89,11 +89,16 @@ out/<object>/
   <object>_boundary.mif/.mid       boundary polygon (WGS 84), when there is a coordinates table
   <object>_points.mif/.mid         its corner points with their numbers
   <object>_boundary.gpkg           the same for QGIS: layers boundary and points (-t qgis)
+  <object>.wor                     MapInfo workspace: map windows and layouts, ready to print
   *_preview.png                    with --preview (needs `pip install cartouche[preview]`)
 ```
 
-In MapInfo: *Table → Import* the `.mif`, open the `.tab` rasters in the same map window,
-then put the window on a layout frame at scale 1:10 000 (or use `--scale`).
+In MapInfo: *File → Open Workspace* and pick `<object>.wor` (experimental). It imports
+the `.mif` files into tables (only the first time, so later edits are kept), opens a map
+window per sheet with its pictures, a window with the boundary and labelled points, and
+a layout per sheet with the map in a frame at 1:10 000 (or your `--scale`). By hand:
+*Table → Import* the `.mif`, open the `.tab` rasters in the same map window, then put the
+window on a layout frame at that scale. `--no-workspace` skips the `.wor`.
 
 What the converter handles:
 
@@ -178,7 +183,7 @@ cartouche doctor              # check the environment
 - [ ] SVG writer
 - [x] QGIS `.qpt` with native fixed tables
 - [x] Boundary and corner-point layers from a coordinates table
-- [ ] MapInfo `.WOR` with layout frames at the right scale
+- [ ] MapInfo `.WOR` with layout frames at the right scale (written, testing in MapInfo)
 - [ ] DXF writer
 - [ ] Interface in English, Russian and Kazakh
 - [ ] GUI with preview

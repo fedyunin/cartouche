@@ -7,6 +7,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- MapInfo workspace (`.wor`) per object, experimental: imports the MIF files once, opens
+  a map window per sheet (pictures included) and a boundary window with labelled points,
+  and a classic layout per sheet with the map framed at the project scale.
+  `--no-workspace`, `[output] workspace`.
 - Boundary and corner-point layers from a coordinates table: MIF/MID (WGS 84) for MapInfo,
   GeoPackage with default styles and point labels for QGIS. Decimal degrees, DMS and
   "lat, lon" columns; a point given in two formats is cross-checked; area and perimeter
